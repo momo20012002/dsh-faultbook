@@ -1,0 +1,4 @@
+# The repo's canonical text form is LF, enforced at checkout too: no smudge
+# boundary between working tree and repo, so a file with no content change
+# never shows up as a diff and format:check sees one form on every host.
+* text=auto eol=lf
