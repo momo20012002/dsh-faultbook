@@ -1,0 +1,4 @@
+# dsh-faultbook bundle 的挂载 patch（由 loader 在 profile 启动时合并）。
+- insert:
+    - id: faultbook
+      name: dsh-faultbook
