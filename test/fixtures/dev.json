@@ -1,0 +1,323 @@
+{
+  "version": 1,
+  "baseline": {
+    "answer": 40,
+    "guess": 12,
+    "guessFirst": 12,
+    "miss": 10,
+    "falsePositives": 0,
+    "suggestedOnMiss": 0
+  },
+  "cases": [
+    {
+      "q": "Cannot read properties of undefined (reading 'type')",
+      "want": "DSH001",
+      "how": "answer"
+    },
+    {
+      "q": "esbuild 产物搜不到中文",
+      "want": "DSH002",
+      "how": "answer"
+    },
+    {
+      "q": "重建 lib/client.js 后宿主仍服务旧 bundle",
+      "want": "DSH003",
+      "how": "answer"
+    },
+    {
+      "q": "同一个参数读两次，第二次还是原始值",
+      "want": "DSH004",
+      "how": "answer"
+    },
+    {
+      "q": "跑测试前忘了先 npm run build，测的是旧代码",
+      "want": "DSH005",
+      "how": "answer"
+    },
+    {
+      "q": "error: ENOENT: no such file or directory, mkdtemp 'undefined\\temp\\tmp-check-XXXXXX'",
+      "want": "DSH006",
+      "how": "answer"
+    },
+    {
+      "q": "SyntaxError: ',' expected. (125:61)\nerror TS1005: ',' expected",
+      "want": "DSH007",
+      "how": "answer"
+    },
+    {
+      "q": "SyntaxError: ',' expected. (125:61)",
+      "want": "DSH007",
+      "how": "answer"
+    },
+    {
+      "q": "error TS1005: ',' expected",
+      "want": "DSH007",
+      "how": "answer"
+    },
+    {
+      "q": "SyntaxError: Invalid or unexpected token\n(node:xxxxx) Unexpected token '<'\nnode -e 内联脚本执行失败\nnode: -e SyntaxError: Invalid or unexpected token",
+      "want": "DSH008",
+      "how": "answer"
+    },
+    {
+      "q": "SyntaxError: Invalid or unexpected token",
+      "want": "DSH008",
+      "how": "answer"
+    },
+    {
+      "q": "node: -e SyntaxError: Invalid or unexpected token",
+      "want": "DSH008",
+      "how": "answer"
+    },
+    {
+      "q": "查询 sqlite_master 看不到刚建的触发器 / 触发器数量不对",
+      "want": "DSH009",
+      "how": "answer"
+    },
+    {
+      "q": "点保存后列表里那一条又变回旧内容，重启 dsh web 才看到修改生效",
+      "want": "DSH010",
+      "how": "answer"
+    },
+    {
+      "q": "点刷新按钮没有任何变化，展开条目看到的还是旧内容",
+      "want": "DSH011",
+      "how": "answer"
+    },
+    {
+      "q": "编辑表单里改了内容，点应用后卡片显示的仍是旧内容，但库里其实已经改了",
+      "want": "DSH012",
+      "how": "answer"
+    },
+    {
+      "q": "同一句症状描述在一个入口查得到，换另一个入口 0 结果；短问句几乎全部落空",
+      "want": "DSH013",
+      "how": "answer"
+    },
+    {
+      "q": "PS> Select-String -Path 'src\\**\\*.ts' -Pattern 'setTimeout' 返回 0 命中，但代码里确实有",
+      "want": "DSH014",
+      "how": "answer"
+    },
+    {
+      "q": "删除 Junction / 符号链接时目标目录里的真实文件被一起删掉",
+      "want": "DSH015",
+      "how": "answer"
+    },
+    {
+      "q": "面板里撤回时间显示成 1970-01-22 02:10",
+      "want": "DSH016",
+      "how": "answer"
+    },
+    {
+      "q": "git log -- <pathspec> 明明有提交却输出为空",
+      "want": "DSH017",
+      "how": "answer"
+    },
+    {
+      "q": "spawn('powershell.exe', ...) 每次 ENOENT，调用方当成「没有满足条件」而不是「脚本根本没执行」",
+      "want": "DSH018",
+      "how": "answer"
+    },
+    {
+      "q": "Cannot read properties of undefined (reading 'split')",
+      "want": "DSH019",
+      "how": "answer"
+    },
+    {
+      "q": "msedge --headless --screenshot 退出码 0、日志写「written to file」，但产出的 PNG 尺寸不对（要求 620 宽却得到 968 宽），且连续两次截图字节数完全相同，内容被裁掉右半边。",
+      "want": "DSH020",
+      "how": "answer"
+    },
+    {
+      "q": "TypeError: The \"path\" argument must be of type string. Received undefined\nThe \"path\" argument must be of type string. Received undefined path.isAbsolute 可选字段未判空",
+      "want": "DSH021",
+      "how": "answer"
+    },
+    {
+      "q": "TypeError: The \"path\" argument must be of type string. Received undefined",
+      "want": "DSH021",
+      "how": "answer"
+    },
+    {
+      "q": "The \"path\" argument must be of type string. Received undefined path.isAbsolute 可选字段未判空",
+      "want": "DSH021",
+      "how": "answer"
+    },
+    {
+      "q": "node 里用 zlib.zstdDecompressSync 解 session.v4.jsonl.zstd，输入 298,961 字节只出来 200 字节，一点报错也没有；改成 createZstdDecompress 流式解也一样只有 200 字节\nzstd 解压 只出来一部分 多帧拼接 只解第一帧 静默截断",
+      "want": "DSH022",
+      "how": "answer"
+    },
+    {
+      "q": "node 里用 zlib.zstdDecompressSync 解 session.v4.jsonl.zstd，输入 298,961 字节只出来 200 字节，一点报错也没有；改成 createZstdDecompress 流式解也一样只有 200 字节",
+      "want": "DSH022",
+      "how": "answer"
+    },
+    {
+      "q": "zstd 解压 只出来一部分 多帧拼接 只解第一帧 静默截断",
+      "want": "DSH022",
+      "how": "answer"
+    },
+    {
+      "q": "Error: Minified React error #300; visit https://react.dev/errors/300 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+      "want": "DSH023",
+      "how": "answer"
+    },
+    {
+      "q": "Error: spawn EPERM\n  at ChildProcess.spawn (node:internal/child_process:421:11)\n  errno: -4048, code: 'EPERM', syscall: 'spawn'",
+      "want": "DSH024",
+      "how": "answer"
+    },
+    {
+      "q": "Error: spawn EPERM",
+      "want": "DSH024",
+      "how": "answer"
+    },
+    {
+      "q": "  errno: -4048, code: 'EPERM', syscall: 'spawn'",
+      "want": "DSH024",
+      "how": "answer"
+    },
+    {
+      "q": "desktop update: task inspection timed out\nHost did not complete graceful task teardown (exit null, signal SIGTERM, shutdown acknowledged true, graceful deadline exceeded true)\n点桌面端「新版本已准备就绪 · 安装并重启」后提示：安装更新失败，请稍后重试\n桌面端应用内更新失败 task inspection timed out",
+      "want": "DSH025",
+      "how": "answer"
+    },
+    {
+      "q": "desktop update: task inspection timed out",
+      "want": "DSH025",
+      "how": "answer"
+    },
+    {
+      "q": "桌面端应用内更新失败 task inspection timed out",
+      "want": "DSH025",
+      "how": "answer"
+    },
+    {
+      "q": "Cannot read properties of undefined (reading 'filter')\nCannot read properties of undefined (reading 'filter') 每次 会话回合都失败",
+      "want": "DSH026",
+      "how": "answer"
+    },
+    {
+      "q": "Cannot read properties of undefined (reading 'filter')",
+      "want": "DSH026",
+      "how": "answer"
+    },
+    {
+      "q": "Cannot read properties of undefined (reading 'filter') 每次 会话回合都失败",
+      "want": "DSH026",
+      "how": "answer"
+    },
+    {
+      "q": "React 报错 300",
+      "want": "DSH023",
+      "how": "guess"
+    },
+    {
+      "q": "hook 顺序不对导致报错 300",
+      "want": "DSH023",
+      "how": "guess"
+    },
+    {
+      "q": "安装器一直卡住超时",
+      "want": "DSH025",
+      "how": "guess"
+    },
+    {
+      "q": "git log 按路径筛选没有输出",
+      "want": "DSH017",
+      "how": "guess"
+    },
+    {
+      "q": "Junction 删除后文件丢了",
+      "want": "DSH015",
+      "how": "guess"
+    },
+    {
+      "q": "Edge 截图宽度不对",
+      "want": "DSH020",
+      "how": "guess"
+    },
+    {
+      "q": "Babel already been declared",
+      "want": "DSH035",
+      "how": "guess"
+    },
+    {
+      "q": "回调函数 is not a function",
+      "want": "DSH037",
+      "how": "guess"
+    },
+    {
+      "q": "SessionFormatError tool/result outside",
+      "want": "DSH038",
+      "how": "guess"
+    },
+    {
+      "q": "点击按钮边框变蓝再变白",
+      "want": "DSH040",
+      "how": "guess"
+    },
+    {
+      "q": "msedge 截图尺寸不对",
+      "want": "DSH020",
+      "how": "guess"
+    },
+    {
+      "q": "yaml 文件解析成 null",
+      "want": "DSH033",
+      "how": "guess"
+    },
+    {
+      "q": "Kubernetes pod CrashLoopBackOff ErrImagePull",
+      "want": "",
+      "how": "miss"
+    },
+    {
+      "q": "Docker daemon connection refused",
+      "want": "",
+      "how": "miss"
+    },
+    {
+      "q": "npm ERR 404 Not Found on registry",
+      "want": "",
+      "how": "miss"
+    },
+    {
+      "q": "CUDA out of memory while training",
+      "want": "",
+      "how": "miss"
+    },
+    {
+      "q": "SSL certificate verify failed openssl",
+      "want": "",
+      "how": "miss"
+    },
+    {
+      "q": "redis connection refused port 6379",
+      "want": "",
+      "how": "miss"
+    },
+    {
+      "q": "postgres deadlock detected SQLSTATE 40P01",
+      "want": "",
+      "how": "miss"
+    },
+    {
+      "q": "Kafka consumer group rebalance timeout",
+      "want": "",
+      "how": "miss"
+    },
+    {
+      "q": "gradle daemon disappeared unexpectedly",
+      "want": "",
+      "how": "miss"
+    },
+    {
+      "q": "pip hash mismatch integrity error",
+      "want": "",
+      "how": "miss"
+    }
+  ]
+}

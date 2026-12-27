@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "q": "Cannot read properties of undefined (reading 'type')",
+      "want": "DSH001",
+      "how": "answer",
+      "rootCause": "code"
+    },
+    {
+      "q": "esbuild 产物搜不到中文",
+      "want": "DSH002",
+      "how": "answer",
+      "rootCause": "code"
+    },
+    {
+      "q": "重建 lib/client.js 后宿主仍服务旧 bundle",
+      "want": "DSH003",
+      "how": "answer",
+      "rootCause": "code"
+    },
+    {
+      "q": "同一个参数读两次，第二次还是原始值",
+      "want": "DSH004",
+      "how": "answer",
+      "rootCause": "code"
+    },
+    {
+      "q": "跑测试前忘了先 npm run build，测的是旧代码",
+      "want": "DSH005",
+      "how": "answer",
+      "rootCause": "code"
+    },
+    {
+      "q": "error: ENOENT: no such file or directory, mkdtemp 'undefined\\temp\\tmp-check-XXXXXX'",
+      "want": "DSH006",
+      "how": "answer",
+      "rootCause": "code"
+    },
+    {
+      "q": "SyntaxError: ',' expected. (125:61)\nerror TS1005: ',' expected",
+      "want": "DSH007",
+      "how": "answer",
+      "rootCause": "code"
+    },
+    {
+      "q": "React 报错 300",
+      "want": "DSH023",
+      "how": "guess",
+      "rootCause": "suggest"
+    },
+    {
+      "q": "安装器一直卡住超时",
+      "want": "DSH025",
+      "how": "guess",
+      "rootCause": "suggest"
+    },
+    {
+      "q": "git log 按路径筛选没有输出",
+      "want": "DSH017",
+      "how": "guess",
+      "rootCause": "suggest"
+    }
+  ]
+}

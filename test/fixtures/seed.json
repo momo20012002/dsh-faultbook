@@ -1,0 +1,476 @@
+{
+  "domain": "dsh",
+  "entries": [
+    {
+      "error": "Cannot read properties of undefined (reading 'type')",
+      "cause": "断言按旧结构取 children[2]，组件实际只渲染了一个子节点",
+      "solution": [
+        "先打印真实的 children.type.name 与 children.length，确认组件到底渲染了几个节点",
+        "按实际结构改断言（例：只断言 Panel，并改为 children.length === 1）",
+        "改断言与改组件结构同一次提交，避免产物与源码对不上"
+      ],
+      "code": "DSH001",
+      "source": "模型提议"
+    },
+    {
+      "error": "esbuild 产物搜不到中文",
+      "cause": "esbuild 默认 charset=ascii,产物里非 ASCII 字符全部写成 \\uXXXX 转义,所以用 grep/Select-String 搜中文一律 0 命中,看起来像代码没进产物。",
+      "solution": ["用 node 读产物按 \\uXXXX 形式匹配,或直接搜 src", "要让产物保留可读中文,构建时设 charset: 'utf8'"],
+      "code": "DSH002",
+      "source": "模型提议"
+    },
+    {
+      "error": "重建 lib/client.js 后宿主仍服务旧 bundle",
+      "cause": "dsh web 的 client-modules 在启动时把各插件 bundle 组成组合表存进内存,启动之后重建 lib/client.js 不会自动换新,页面刷新拿到的还是旧字节。",
+      "solution": ["改动客户端代码后重启 dsh web", "重启后刷新页面再验"],
+      "code": "DSH003",
+      "source": "模型提议"
+    },
+    {
+      "error": "同一个参数读两次，第二次还是原始值",
+      "cause": "prefs 分支先把 destDir 解析好,后面又读了一遍原始参数,于是在进程 cwd 下拼出第二个路径,最后按 recursive 删掉——删的不是你以为的那个目录。",
+      "solution": ["解析一次,后面都用解析后的变量", "删目录前先 resolve 并核对绝对路径"],
+      "code": "DSH004",
+      "source": "模型提议"
+    },
+    {
+      "error": "跑测试前忘了先 npm run build，测的是旧代码",
+      "cause": "插件仓库的测试 import 的是 ../lib/index.js,不改构建产物就只是把旧代码又测了一遍,绿了不代表新改动可用。",
+      "solution": [
+        "先 npm run build 再跑测试",
+        "或让测试直接 import src",
+        "重启后界面没变，先比对两个时间：占用 GUI 端口的进程启动时间（Get-Process -Id <pid> 的 StartTime） vs lib/index.js、lib/client.cjs 的 LastWriteTime；产物晚于进程启动，说明这次重启没带上新构建"
+      ],
+      "code": "DSH005",
+      "source": "模型提议"
+    },
+    {
+      "error": "error: ENOENT: no such file or directory, mkdtemp 'undefined\\temp\\tmp-check-XXXXXX'",
+      "cause": "脚本里 process.env 为空时 os.tmpdir() 读不到 TMPDIR/TEMP，Windows 上会拼出「undefined\\temp」这样的相对路径，mkdtemp 必然 ENOENT；这不是权限问题，也不是磁盘不存在。",
+      "solution": [
+        "不要依赖 os.tmpdir()；在已知可写的位置（工作区内）建固定临时目录，例如 <workspace>\\.tmp-xxx，用完自己删",
+        "若确实需要系统临时目录，先显式回退：const base = process.env.TMPDIR ?? process.env.TEMP ?? 'E:\\\\workspace\\\\dsh'",
+        "复验：同一段代码在空环境变量下再跑一次，能创建并清理该目录"
+      ],
+      "code": "DSH006",
+      "source": "模型提议"
+    },
+    {
+      "error": "SyntaxError: ',' expected. (125:61)\nerror TS1005: ',' expected",
+      "cause": "在 TS 的反引号模板字符串里（如 db.exec(`...SQL...`)）写注释或文本时又用了反引号包标识符，反引号提前结束模板字符串，剩下的内容被当成代码。",
+      "solution": [
+        "报错行落在一段“看起来正常”的 SQL 注释或字符串上时，先看该行与上一行有没有未转义的反引号。",
+        "模板字符串内部（SQL、shell、HTML）不要用反引号包名字，改用「」或直接裸写标识符。",
+        "改完先跑 npx tsc --noEmit；prettier --check 会先报 SyntaxError: ',' expected。"
+      ],
+      "code": "DSH007",
+      "source": "模型提议"
+    },
+    {
+      "error": "SyntaxError: Invalid or unexpected token\n(node:xxxxx) Unexpected token '<'\nnode -e 内联脚本执行失败\nnode: -e SyntaxError: Invalid or unexpected token",
+      "cause": "PowerShell 与 JS 引号层层嵌套，node -e \"...\" 里的引号被外层 shell 吞掉或改写，脚本到达 Node 时已经不是合法 JS。",
+      "solution": [
+        "不要用 node -e 写含引号的 JS（尤其 require('node:sqlite') 这类）。",
+        "把一次性脚本写成 .ts 文件（Node 24 可直接 node file.ts），放在 gitignore 的 private/ 目录，不污染仓库。",
+        "确实要内联时改用单引号 + 不含引号的表达式，或先 echo 到文件再执行。"
+      ],
+      "code": "DSH008",
+      "source": "模型提议"
+    },
+    {
+      "error": "查询 sqlite_master 看不到刚建的触发器 / 触发器数量不对",
+      "cause": "用 Select-Object -First N 或 -Last N 截断长输出，真正的条目被截在中间，于是误判“触发器没建出来”。",
+      "solution": [
+        "核对列表类结果时不要截断输出；先 Select-Object -ExpandProperty name，或数一下总数再逐项核对。",
+        "怀疑对象不存在时，单独写一个最小探针脚本只查这一项（如 name LIKE '%tags%'），用 ToString() 输出完整行。",
+        "别用“没看到”当“不存在”：先证明查询本身覆盖了这一项。"
+      ],
+      "code": "DSH009",
+      "source": "模型提议"
+    },
+    {
+      "error": "点保存后列表里那一条又变回旧内容，重启 dsh web 才看到修改生效",
+      "cause": "错误做法：保存成功后只清空界面暂存层，没有让详情缓存失效。根因：详情缓存只对「尚未缓存过的 id」取数，已缓存的 id 永不重取；暂存层一清空，界面就按旧缓存重画。",
+      "solution": [
+        "写入成功后，对本次涉及的 id 强制重取详情",
+        "缓存层提供 forget / clear 出口，不要把失效逻辑散落在各调用点",
+        "合并、退役、删除、导入、快照恢复等写入路径接同一出口",
+        "加「保存后显示新步骤」的用例，并做反向验证：去掉强制重取后用例必须变红"
+      ],
+      "code": "DSH010",
+      "source": "模型提议"
+    },
+    {
+      "error": "点刷新按钮没有任何变化，展开条目看到的还是旧内容",
+      "cause": "错误做法：刷新只重新拉列表（行、计数），详情取自另一份缓存。根因：数据分两层缓存，刷新只覆盖了列表层，于是按钮名不副实。",
+      "solution": [
+        "刷新时先清空详情缓存，再重读列表",
+        "把刷新做成比「保存后自动刷新」更强的动作",
+        "用例断言 refreshAll 必须先 clearCards，再 reload"
+      ],
+      "code": "DSH011",
+      "source": "模型提议"
+    },
+    {
+      "error": "编辑表单里改了内容，点应用后卡片显示的仍是旧内容，但库里其实已经改了",
+      "cause": "错误做法：把编辑层对象与展示卡片浅合并（{...card, ...edit}），而两套字段名不同（diagnosis/remedy 对 cause/steps）。根因：合并后多出来的字段没人读，展示仍取旧值，看起来像没生效。",
+      "solution": [
+        "按字段名显式映射，不要浅合并",
+        "列表行与详情卡共用同一个映射函数，避免只换一部分字段",
+        "加「暂存改写后画出新步骤」的用例；反向验证：把映射改回浅合并，用例必须变红"
+      ],
+      "code": "DSH012",
+      "source": "模型提议"
+    },
+    {
+      "error": "同一句症状描述在一个入口查得到，换另一个入口 0 结果；短问句几乎全部落空",
+      "cause": "错误做法：两个入口用不同的匹配口径，且把切词门槛收紧成「每段都要两个片段命中」。根因：门槛一紧，只共一个词的自然问句直接落空，而排错时问句很少字字相同。",
+      "solution": [
+        "严格优先、模糊兜底：先整串匹配，0 命中才走切词",
+        "门槛用「整句任意两个片段命中」，不要用「每段两个片段」",
+        "用真实问法做回归，别只用构造出来的样例"
+      ],
+      "code": "DSH013",
+      "source": "模型提议"
+    },
+    {
+      "error": "PS> Select-String -Path 'src\\**\\*.ts' -Pattern 'setTimeout' 返回 0 命中，但代码里确实有",
+      "cause": "PowerShell 的 -Path 参数不做 globstar 展开，`**` 被当成字面量目录名。于是它只去匹配一个名为 `src\\**` 的路径（并不存在），源码一个都没扫到，输出为空——看起来就像「代码里没有这个东西」。",
+      "solution": [
+        "查源码内容不要用 Select-String -Path '**'，改用 rg（ripgrep）或 DSH 的 grep 工具",
+        "非要用 PowerShell：Get-ChildItem -Recurse -Filter *.ts | Select-String -Pattern '...'",
+        "下「代码里没有」这个结论之前，先确认命令真的扫到了文件：加 -List 数一下命中文件数，或先跑一次无条件查询看有没有输出"
+      ],
+      "code": "DSH014",
+      "source": "模型提议"
+    },
+    {
+      "error": "删除 Junction / 符号链接时目标目录里的真实文件被一起删掉",
+      "cause": "Junction 与 SymbolicLink 只是指针。Remove-Item -Recurse 或 Directory.Delete(path, true) 会跟随重解析点进入目标目录，删掉的是链接指向的真实内容，而不是指针本身。",
+      "solution": [
+        "删 Junction 用 [System.IO.Directory]::Delete($path, $false)，第二个参数 false = 不递归，只删重解析点",
+        "删之前先确认它是指针：Get-Item $path | Select-Object LinkType, Target",
+        "批量清理断链时，先 Test-Path 目标，只删目标已不存在的那些"
+      ],
+      "code": "DSH015",
+      "source": "模型提议"
+    },
+    {
+      "error": "面板里撤回时间显示成 1970-01-22 02:10",
+      "cause": "库里 `retired_at` 是秒级时间戳（`strftime('%s')`），把它直接传给按毫秒解释的 `new Date(x)`：1793455713 被当成 1793455713 毫秒，于是落到了 1970 年。同一项目里 `history.log` 的 `at` 是毫秒，两套单位混用。",
+      "solution": [
+        "看到远早于项目开始时间的日期，先查单位：JS 的 Date 收毫秒，SQLite 的 strftime('%s') 给秒",
+        "在「DB 秒 → 客户端毫秒」的那一处映射统一 ×1000，不要在多个消费方各改一次",
+        "契约字段注释写明单位；测试断言格式化后的字面结果（如 2026-10-31 22:08），不要只断言「渲染出了时间」"
+      ],
+      "code": "DSH016",
+      "source": "模型提议"
+    },
+    {
+      "error": "git log -- <pathspec> 明明有提交却输出为空",
+      "cause": "`git log` 的路径过滤相对仓库根。当仓库根本身就是那个数据目录时，再带 `-- history` 这种不存在的路径，git 不报错、只返回空，看上去就像仓库没有历史。",
+      "solution": [
+        "先跑不带路径的 `git log`，确认仓库里确实有提交",
+        "用 `git -C <repo> log --stat` 看文件相对仓库根的真实路径",
+        "路径过滤一律从仓库根算，别按调用者的当前目录猜"
+      ],
+      "code": "DSH017",
+      "source": "模型提议"
+    },
+    {
+      "error": "spawn('powershell.exe', ...) 每次 ENOENT，调用方当成「没有满足条件」而不是「脚本根本没执行」",
+      "cause": "DSH 宿主的 PATH 里没有 Windows PowerShell 目录，`spawn('powershell.exe', ...)` 直接 ENOENT；而调用方把「子进程没跑起来」当成「条件不成立」，于是永远走错分支。这种错误不抛到用户面前，只是行为静默变样。",
+      "solution": [
+        "宿主里调系统工具一律用绝对路径：join(process.env.SystemRoot ?? 'C:\\\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')",
+        "子进程错误要区分两种：「程序不存在（ENOENT）」与「命令跑了但结果是否」，前者应该报错，不能当成否",
+        "写调试时先直接把命令跑一遍看是 ENOENT 还是 false，别先怀疑业务逻辑"
+      ],
+      "code": "DSH018",
+      "source": "模型提议"
+    },
+    {
+      "error": "Cannot read properties of undefined (reading 'split')",
+      "cause": "面板表单的初始状态是手写对象，漏了 tags 字段；渲染和保存时对 form.tags 调 .split() 直接吃到 undefined，异常冒到宿主侧边栏，整块面板变成「重试」",
+      "solution": [
+        "把所有表单入口（编辑条目、从未命中编辑、新增、保存后重置）统一从同一个 emptyForm() 展开，不再手写状态对象",
+        "给表单状态标显式类型，并写一条字段清单测试：{ [K in keyof EntryFormState]-?: true } 与 Object.keys(emptyForm()) 比对，类型加字段就编不过",
+        "测试里构造「缺 tags 的旧形状」并断言它抛 /split/，确保用例真的能复现这个崩溃",
+        "表单读取处不要加 ?? '' 兜底——兜底只会掩盖入口漏字段"
+      ],
+      "code": "DSH019",
+      "source": "模型提议"
+    },
+    {
+      "error": "msedge --headless --screenshot 退出码 0、日志写「written to file」，但产出的 PNG 尺寸不对（要求 620 宽却得到 968 宽），且连续两次截图字节数完全相同，内容被裁掉右半边。",
+      "cause": "Edge 已有常驻进程/复用默认 user-data-dir 时，新起的 --headless 实例会附着到已有进程，静默忽略 --window-size，并且把上一次的截图内容原样写回，所以字节数和上次一致。",
+      "solution": [
+        "每次截图都传独立的 --user-data-dir（用 GUID 临时目录），强制起新实例",
+        "截图后先读 PNG 尺寸，与 --window-size × device-scale-factor 对得上再往下裁剪",
+        "同一批截图里发现两次字节数完全相同，就当作截图没生效，别当成功"
+      ],
+      "code": "DSH020",
+      "source": "模型提议"
+    },
+    {
+      "error": "TypeError: The \"path\" argument must be of type string. Received undefined\nThe \"path\" argument must be of type string. Received undefined path.isAbsolute 可选字段未判空",
+      "cause": "在判断可选字段是否为空之前，先对 smoke.crashLog 调了 path.isAbsolute()；FAIL_BLANK 这条路里该字段是 undefined，Node 的 path 函数会直接抛这个 TypeError",
+      "solution": [
+        "先用 if (smoke.crashLog) 判空，再解析路径",
+        "如果是相对路径，按 projectPath 解析后再 existsSync",
+        "补上「相对路径崩溃日志」和 FAIL_BLANK 两条用例，跑全量测试确认 verifier 回归通过"
+      ],
+      "code": "DSH021",
+      "source": "模型提议"
+    },
+    {
+      "error": "node 里用 zlib.zstdDecompressSync 解 session.v4.jsonl.zstd，输入 298,961 字节只出来 200 字节，一点报错也没有；改成 createZstdDecompress 流式解也一样只有 200 字节\nzstd 解压 只出来一部分 多帧拼接 只解第一帧 静默截断",
+      "cause": "DSH 会话日志是多帧 zstd 拼接，Node 的 zstd 一次只解第一帧，后面的帧被静默丢掉，所以不报错但只剩开头一小段",
+      "solution": [
+        "读整个文件，按 zstd 魔数 28 B5 2F FD 切成多段",
+        "每段单独 zstdDecompressSync 后拼起来；不要指望一次调用解完整文件",
+        "校验：帧数对得上、总长合理，且能在解出内容里 grep 到预期关键字，再拿去做分析"
+      ],
+      "code": "DSH022",
+      "source": "模型提议"
+    },
+    {
+      "error": "Error: Minified React error #300; visit https://react.dev/errors/300 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+      "cause": "带 hook 的普通函数被当普通函数直接调用（如 Area({...}) 而不是 h(Area, {...})），它的 useRef/useEffect 会记在外层组件的 hook 链上；一旦外层做了条件渲染（折叠、切换形态），前后两帧 hook 数量不一致，React 直接抛 #300。",
+      "solution": [
+        "把直接调用改成组件渲染：Area({...}) → h(Area, {...})，参数一个不改。",
+        "grep 源文件里「首字母大写函数名后跟 (」的调用点，确认没有第二处同类写法。",
+        "加一条源码守卫测试：禁止出现 Area( 形式的直接调用、断言 h(Area, 的次数。",
+        "折叠/展开、切换形态各走一遍，确认不再复现。",
+        "必要时在注释里写明：该函数组件里带 hook，只能以组件方式渲染。"
+      ],
+      "code": "DSH023",
+      "source": "模型提议"
+    },
+    {
+      "error": "Error: spawn EPERM\n  at ChildProcess.spawn (node:internal/child_process:421:11)\n  errno: -4048, code: 'EPERM', syscall: 'spawn'",
+      "cause": "DSH 在 Windows 下的沙箱禁止受限进程捕获子进程的 stdout（管道/命名管道被挡）。node --test 会为每个测试文件 spawn 子进程并用 pipe stdio，于是整轮测试直接 EPERM，看起来像测试失败，其实一条用例都没跑。",
+      "solution": [
+        "先判定是管道限制而不是命令本身：先看报告是不是「spawn EPERM / errno -4048」而不是断言失败。",
+        "用一次完全权限重跑同一条命令；若测试立刻全绿，即可确认是沙箱子进程限制。",
+        "长期做法二选一：把测试改成不 spawn 子进程（node:test 在进程内跑，或改用 vitest 的进程内模式），或一律在完全权限会话里跑测试。",
+        "不要把 EPERM 当测试失败去改测试代码，也不要反复重试同一写法。"
+      ],
+      "code": "DSH024",
+      "source": "模型提议"
+    },
+    {
+      "error": "desktop update: task inspection timed out\nHost did not complete graceful task teardown (exit null, signal SIGTERM, shutdown acknowledged true, graceful deadline exceeded true)\n点桌面端「新版本已准备就绪 · 安装并重启」后提示：安装更新失败，请稍后重试\n桌面端应用内更新失败 task inspection timed out",
+      "cause": "应用内更新要宿主进程退出让位，10 秒等不到就拒绝安装（0.2.2-rc.1 里 exitsWithin 超时 10 秒）。根因：dsh-desktop-host 的 stop() 发完 shutdown-complete 不调 process.exit(0)，只等事件循环排空；有 referenced 句柄（koffi 的 pipe、在飞的 fetch socket）就不退出，10 秒后 SIGTERM。社区 #9963 证实，本机未逐行验证句柄归属。",
+      "solution": [
+        "不要反复点「安装并重启」，点几次都是同一报错；安装包已下载完成",
+        "安装包在位：%LOCALAPPDATA%\\@deepseek-aidsh-desktop-updater\\pending\\deepseek-harness-<版本>-win-x64.exe",
+        "完全退出应用，任务管理器确认 DeepSeek Harness.exe 为 0；没退干净时安装器改名备份报 error 32 后被静默放弃",
+        "双击安装包（per-user，无需管理员；可 /S 静默），装完自动起新版本；用脚本时先杀进程，脚本别挂在应用进程树下",
+        "装完核对版本（FileVersion 或 DisplayVersion），再问一个 Bot 一句确认能回话"
+      ],
+      "code": "DSH025",
+      "source": "模型提议"
+    },
+    {
+      "error": "Cannot read properties of undefined (reading 'filter')\nCannot read properties of undefined (reading 'filter') 每次 会话回合都失败",
+      "cause": "DSH 0.2.2 改了 system-prompt/assemble 的返回结构，assembled.tools 变成 undefined；第三方编排插件的 tools 模块 对它直接调 .filter，于是每个 会话回合在装配工具阶段就抛异常、整轮失败。不是插件写错，是宿主接口变了。",
+      "solution": [
+        "先分清范围：所有 Bot 都失败就是宿主装配层的问题，不是某个 Bot 的对话内容问题；单个失败才去看那个 Bot",
+        "到 编排插件 /src/host/tools.js 找对 assembled.tools 直接调 .filter / .map 的地方，确认它拿到的是 undefined",
+        "升级宿主到包含上游修复的版本（0.2.2 线里 ea48c864 之后），不要自己长期维护这个补丁",
+        "升级后重启，随便问一个 Bot 一句确认能正常回话——这一句就是验收，能回就说明装配层已恢复"
+      ],
+      "code": "DSH026",
+      "source": "模型提议"
+    },
+    {
+      "error": "DSH 插件配置写进 cordis.patch.yml 却不生效：重启后插件行为完全没变，像配置根本没被读到，但也不报任何错。\n配置写了没反应 cordis.patch.yml 不生效 静默跳过",
+      "cause": "cordis 的 patch 是按 loader id 匹配插件的，而 loader id 来自插件模块入口的 export const name，不是 npm 包名。包叫 dsh-ffmpeg、但入口写 export const name = 'ffmpeg'，patch 里就不能写 dsh-ffmpeg；id 对不上时 patch 被静默跳过，不报错不警告。",
+      "solution": [
+        "打开插件入口文件（package.json 的 main 字段指向的那个），找 export const name = '...'，记下这个字符串",
+        "把 profile 的 cordis.patch.yml 里该条目的 id 改成这个值（不是包名、不要加 dsh- 前缀）",
+        "用 YAML 解析器验一遍语法再重启 DSH",
+        "重启后跑插件自带的自检工具，确认配置真被读到；若仍不生效，检查是否有另一个 patch 条目占用了同一个 id"
+      ],
+      "code": "DSH027",
+      "source": "模型提议"
+    },
+    {
+      "error": "DSH 插件装好了但静默不加载：没有报错、没有日志、插件页看不到，但 node_modules 里包是完整的、dependencies 也写对了。\ndsh.profile.bundles 写裸名 插件不加载",
+      "cause": "bundles 里的每一项按 npm 包名原样解析，加载器不做去 scope 的模糊匹配。scoped 包的完整名是 @scope/pkg，写成裸名解析不到任何包，加载器静默跳过且不告警。",
+      "solution": [
+        "在 dsh.profile.bundles 里写完整包名 @scope/pkg，不要写裸名",
+        "参照同一列表里已存在的其它 scoped 条目确认格式（它们都是带 scope 的全名）",
+        "改完必须重启宿主，bundles 只在启动时读",
+        "重启后插件页能看到该插件，其 RPC 路由（如 /api/<插件名>/status）返回 401/200 而不是 404"
+      ],
+      "code": "DSH028",
+      "source": "模型提议"
+    },
+    {
+      "error": "DSH plugin client.js registration id ≠ package.json name → web boot 报 \"loaded without registering\"，界面弹「应用无法启动」\n本地开发的一个插件包里有一处 id ≠ 包名",
+      "cause": "插件注册时用的 id 必须与 package.json 的 name 一致；不一致时 web boot 报 loaded without registering，界面弹「应用无法启动」。这类不一致安装脚本可能报 installed 成功，需要靠预检才能发现。",
+      "solution": [
+        "先跑安装后预检，看有没有「id ≠ 包名」的项；报了就先别重启，先修 id",
+        "把插件 client.js 里注册用的 id 改成和 package.json 的 name 完全一致",
+        "重启 DSH（不是刷新页面），确认 Web GUI 正常打开",
+        "另注意副本比源旧的情况：若预检报「副本不比源旧」也要删掉副本重装"
+      ],
+      "code": "DSH029",
+      "source": "模型提议"
+    },
+    {
+      "error": "ERR_PNPM_UNEXPECTED_STORE Unexpected store location\nThe dependencies at \"<profile>/node_modules\" are currently linked from the store at \"<PATH>\". pnpm now wants to use the store at \"<PATH>\"\nDSH 插件页点「一键安装」毫无反应也没有报错",
+      "cause": "profile 的 node_modules 是由自定义 store 链接的，pnpm 全局 store-dir 被干掉/丢失（删 %LOCALAPPDATA%\\pnpm 类操作常见）后，pnpm 回落到默认 store，与已链接的 store 不一致就拒绕操作。GUI 安装按钮吞掉了 pnpm 的 stderr，所以表现为「点了没反应」。",
+      "solution": [
+        "先绕开 GUI：在 profile 目录手工跑一次 pnpm add <pkg>，看完整报错——GUI 把 stderr 吞了",
+        "用 pnpm store path 或报错里「linked from the store at ...」确认目标 store 目录",
+        "pnpm config set store-dir <profile 实际使用的目录> --global",
+        "再用同一 store 重装：pnpm add <pkg> --config.store-dir=<同一目录>"
+      ],
+      "code": "DSH030",
+      "source": "模型提议"
+    },
+    {
+      "error": "DSH 启动弹「应用无法启动或已意外停止」，点第三个按钮「禁用第三方插件、备份 profile patch 并重启」后应用能起来了，但配置被大幅重置：cordis.patch.yml 只剩 3 行、bundles 只剩官方 base+web-app、会话工具全部消失",
+      "cause": "那个按钮的语义是「以最小插件集启动」：把 cordis.patch.yml 换成最小安全集、把 bundles 收缩为官方 base+web-app，原文件存为 cordis.patch.yml.bak-<epoch 毫秒>。dependencies 不动，所以包还在 node_modules，只是不加载。它是应急手段不是修复手段。",
+      "solution": [
+        "在 profile 目录找 cordis.patch.yml.bak-<时间戳>（它存的是点击前的完整 patch），把它复制回 cordis.patch.yml",
+        "重建 bundles：把第三方包名按原顺序补回 package.json 的 dsh.profile.bundles（依赖通常还在 node_modules，不用重装）",
+        "用 dsh-safety check 校验，再重启",
+        "预防：动插件/配置前先跑 dsh-safety snapshot"
+      ],
+      "code": "DSH031",
+      "source": "模型提议"
+    },
+    {
+      "error": "subprocess-local: Windows Job runner exited with exit code 1 before proving its managed range empty\npwsh -c \"Write-Output alive\" 也报这个",
+      "cause": "看似是 Job Object / 权限 / 原生模块 / 杀软问题，实际是 profile 的依赖没装齐（依赖闭包不完整），导致 runner.js 加载失败，所有子进程一律失败。判定方法：直接从 profile 的 node_modules 里 import runner.js 试加载，不报 RUNNER OK 就是缺依赖。",
+      "solution": [
+        "别往 Job Object / 权限 / 杀软方向查：先做最小探针 pwsh -c \"Write-Output alive\"，它也失败就是全局性的",
+        "直接从 <profile>/node_modules/@deepseek-ai/dsh-subprocess-local/lib/runner.js import 一次，能打印 RUNNER OK 就排除缺依赖",
+        "确认是缺依赖后，在 profile 里把依赖装齐（pnpm install / 补齐 dependencies），不要改代码",
+        "装齐后重跑最小探针，能输出文字即恢复"
+      ],
+      "code": "DSH032",
+      "source": "模型提议"
+    },
+    {
+      "error": "cordis.patch.yml YAML 解析成 null 空文件 启动崩溃",
+      "cause": "清理脚本按 \"- id:\" 逐条删 patch 文件里的条目，删完只剩注释。YAML 里只有注释的文件解析结果是 null，不是空数组 []；加载器要求顶层是数组，读到 null 就在启动阶段崩。另一层错误是手改了标着 \"auto-generated; do not edit\" 的文件。",
+      "solution": [
+        "先恢复文件：用同目录备份覆盖回来（本次现场是 cordis.patch.yml.broken-20261031-1110），或把文件写成合法的空数组 []。",
+        "不要用脚本按 \"- id:\" 逐条删 patch 条目：包卸载后对应的 patch 行只是找不到目标、变成空操作，不需要删。",
+        "改完立刻做解析验证：YAML 解析结果不为 null 且 Array.isArray 为真（node 里解析一次），不能只看行数少了。",
+        "重启宿主确认能起来；起不来再查还有没有别的文件被写成只有注释。"
+      ],
+      "code": "DSH033",
+      "source": "模型提议"
+    },
+    {
+      "error": "HTML 手机框原型里 position:fixed 元素相对浏览器视口（1600px）而非 318px 手机框定位，Playwright 截 frame 时底栏/按钮溢出框外、只裁到局部",
+      "cause": "position:fixed 的包含块是浏览器视口，不是手机 frame；frame 宽 318px 时 fixed 元素按视口尺寸布局，截图裁剪后表现为「保存跑到框外」「照片放大裁切」「底栏超宽」。凡截图错位、溢出、只见局部，先怀疑 fixed。",
+      "solution": [
+        "把覆盖层/底栏挂到 frame 层级（与 .screen 平级），改用 position:absolute + inset:0 定位",
+        "inset 偏移相对最近定位祖先：挂 screen 内再用同样偏移会双导航行、够不到框底，挂 frame 层后偏移归零",
+        "底部弹层贴框底：挂 frame 层后 justifyContent:'flex-end'，不留浮起 margin",
+        "Playwright 截图验证：量底边与 frame 底边差值 <2px 即贴底"
+      ],
+      "code": "DSH034",
+      "source": "模型提议"
+    },
+    {
+      "error": "浏览器内 Babel 报 Identifier 'xxx' has already been declared，整页白屏不渲染",
+      "cause": "大改 React 组件时新引入的 prop（如 menu）与组件内部原有同名 useState 重复声明；单文件多组件时 props 解构与内部 state 撞名。",
+      "solution": [
+        "读报错行号定位重复声明的标识符",
+        "保留 props（导航应从上层下发），删组件内部的同名 useState",
+        "修复后 Playwright 加载验证 pageerror 为 0"
+      ],
+      "code": "DSH035",
+      "source": "模型提议"
+    },
+    {
+      "error": "覆盖页/弹窗打开后页面顶部状态栏出现两条、导航行叠两次",
+      "cause": "覆盖页挂在 .screen 内层，而 .screen 自身 top:34px（给手机框状态栏留位），页面组件又自带一条 StatusBar，两条上下叠加。",
+      "solution": [
+        "把覆盖页挂载点移到 frame 层（与 .screen 平级、后渲染自然盖顶）",
+        "页面组件的 StatusBar 会盖住框的，只显示一条",
+        "验证：打开任一覆盖页后数 .statusbar 可见数量应为 1"
+      ],
+      "code": "DSH036",
+      "source": "模型提议"
+    },
+    {
+      "error": "调用下层页面回调报 xxx is not a function，或传下去的函数行为不对",
+      "cause": "多层传参链（Phone→Screen→子页）中忘传该回调，或父层有同名 prop/state 遮蔽（如 pickOpt 同时是状态名和函数名），JSX 引用到的实际不是想要的那个。",
+      "solution": [
+        "看报错的标识符名，沿 Phone→Screen→子页的 props 链逐层检查是否声明并传递",
+        "排查同名遮蔽：state 名与 prop 名不要相同，必要时改名（如 pickSheet）",
+        "Playwright 走该入口验证功能可用"
+      ],
+      "code": "DSH037",
+      "source": "模型提议"
+    },
+    {
+      "error": "历史加载失败：stored session is corrupt: SessionFormatError: tool/result is outside an open turn\nSessionFormatError: tool/result is outside an open turn",
+      "cause": "宿主/插件在回合外（turn 已关闭）调 pruner.pruneSession / pruneToolResults({inTurn:false})，把 compaction/prune + replace 型 tool/result 追加在最后一个 turn/end 之后；加载器要求 replace 型 tool/result 必须在 open turn 内，于是整份日志判损坏。只在冷加载/切换会话时暴露。",
+      "solution": [
+        "逐帧解压定位：按魔数 28 B5 2F FD 切帧（不能用 from at+4 试探解压，zstdDecompressSync 对截断尾段不报错会静默拼错），逐帧 zstdDecompressSync 后拼接。",
+        "先备份日志；重放状态机维护 turnOpen（turn/start 置 true、turn/end 置 false），找出所有 !turnOpen 区间里的 compaction/prune 与紧随其后的 replace 型 tool/result，成对删除；越界对可能分布在多个回合之间，不能只扫文件尾。若 replace 的 startSeq 与 compaction/summary 的 shadowedSeqs 有交集，就不能按此删（需 archive + header-only reseed）。",
+        "删除后 seq 重排为 0..N-1，把其他事件里对旧 seq 的引用（sourceEventSeqs、shadowedSeqs、image/offload targets 等）改回被替换前的 original seq。",
+        "落盘：帧 0=header 行，其后一事件一帧，zstdCompressSync 带 params {[zlib.constants.ZSTD_c_checksumFlag]:1}。",
+        "回读复验 bad=0、seq gaps=0、dangling=0；逐类型对账，只应少 compaction/prune 与 replace 型 tool/result，user/message、assistant/message、tool/call、turn/start 数量必须完全不变。",
+        "根因：宿主在回合外（turn 已关闭）调 pruner.pruneSession / pruneToolResults({inTurn:false})，把 compaction/prune + replace 型 tool/result 追加在最后一个 turn/end 之后；修法是 turn 未打开时跳过剪枝，延到下一轮 inTurn:true 再执行。排查源头查调用点 pruneToolResults(agent, { inTurn: false })。"
+      ],
+      "code": "DSH038",
+      "source": "模型提议"
+    },
+    {
+      "error": "工作区未确定：请填写本会话所在的目录",
+      "cause": "DSH 升到 0.3.0-rc.1 后，客户端 sessions 服务把 list 从方法改成了快照存储（sessions.list 是 SnapshotStore<SessionListState>，工作区在 byId[sessionId].cwd）。插件仍按老写法调用 sessions.list()，对象不可调用拿到空，面板工作区恒为空，顶部出红字。宿主侧没变：sessions.get(id) 与 sessions.list() 仍是函数，只有客户端换了形态。",
+      "solution": [
+        "先分清两端形态：宿主 sessions 有 get(id)/list() 函数；客户端 sessions 只有 list 这个 store，没有 get",
+        "客户端不要再调用 sessions.list()，改成读 list.getSnapshot().byId[sessionId]?.cwd",
+        "更准的做法是改用槽位标准 props 的 useWorkspaces：按 sessionIds.includes(sessionId) 找到本会话所属 Workspace，取它的 path（Workspace 是独立对象，带 path 与 sessionIds，不会像会话 header 的 cwd 那样在 cd 后过期）",
+        "面板侧工作区只认 scope 带下来的值，拿不到就留空，不猜、不读 localStorage",
+        "删掉旧形态的兼容分支：各端只留自己那一种，避免死代码"
+      ],
+      "code": "DSH039",
+      "source": "模型提议"
+    },
+    {
+      "error": "点击按钮或控件后，边框先变蓝再变白/变成粗白边，或一出现蓝框、白框；以为是焦点样式或默认样式\n按钮点击后出现蓝色高亮边框、随后白边不消失，怀疑是 focus-visible 焦点环",
+      "cause": "界面边框/焦点环异常不一定是宿主全局样式（如 button:focus-visible、data-input-modality）：组件自己的临时状态（本例是 2 秒 opened 高亮，内联 borderColor: colors.accent #4f6ef7 + accentSoft）撤掉后，会露出默认或焦点边框，看起来像蓝边/白粗边。宿主焦点环是 #7aaaff 的 outline，与组件自有的 #4f6ef7 颜色对不上；把组件现象当成宿主焦点环去查，方向就错了。",
+      "solution": [
+        "先量截图里的色值，与仓库里自己的颜色常量、内联样式对照（如 #4f6ef7 = colors.accent）；对不上再查宿主/全局 CSS 和 focus-visible。",
+        "先查组件自己的状态和定时器（opened/active 之类的短时高亮、setTimeout），按时间线核对「先蓝后白」「一直都在」，别只凭「是焦点环」的假设连改多轮（blur、preventDefault、button→span 这类都无效）。",
+        "改之前核对运行进程与构建产物版本一致，别反复让用户重启替假设做实验。",
+        "本例的改法：db-path-section.ts 删掉 opened 分支，内联样式固定 { outline: 'none', boxShadow: 'none' }；book-files.ts 删掉 folderOpened 状态与 2 秒 setTimeout；panel.ts 不再传 opened；测试删掉高亮断言。"
+      ],
+      "code": "DSH040",
+      "source": "模型提议"
+    },
+    {
+      "error": "ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "cause": "Node 22/24 的 node:sqlite 仍是实验特性，require('node:sqlite') 时会往 stderr 打 ExperimentalWarning。",
+      "solution": [
+        "启动命令加 --disable-warning=ExperimentalWarning：node --disable-warning=ExperimentalWarning script.mjs",
+        "若是 npm script，在脚本命令里加：\"check\": \"node --disable-warning=ExperimentalWarning --test\"（实测 node --disable-warning=ExperimentalWarning -e \"require('node:sqlite')\" 不再输出该警告，exit 0）"
+      ],
+      "code": "DSH041",
+      "source": "模型提议"
+    },
+    {
+      "error": "删掉一张表的建表语句后，历史重建迁移 INSERT ... FROM 该表 失败：no such table",
+      "cause": "基座 schema 不再建某张表，但更早版本的重建迁移（如 v24 重建 旧事件表）仍无条件 INSERT ... SELECT ... FROM 该表；老库有这张表所以通过，全新库跑到那一版时表不存在",
+      "solution": [
+        "重建类迁移在开头查 sqlite_master：表不存在就直接 return，什么都不做",
+        "加一条测试：用全新内存库一路迁到最新版本，断言不抛错",
+        "删任何表的建表语句时，全局搜一次历史迁移里对它的 INSERT/ALTER/PRAGMA 引用，逐个加存在性守卫"
+      ],
+      "code": "DSH042",
+      "source": "模型提议"
+    }
+  ]
+}

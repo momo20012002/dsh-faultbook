@@ -1,0 +1,246 @@
+{
+  "version": 5,
+  "openFalseHits": [],
+  "cases": [
+    {
+      "q": "Error: Minified React error #301; visit https://react.dev/errors/301 for the full message",
+      "want": "",
+      "rootCause": "shape",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "TypeError: Cannot read properties of undefined (reading 'filterMap')",
+      "want": "",
+      "rootCause": "shape",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "SyntaxError: ';' expected. (200:11) error TS1005",
+      "want": "",
+      "rootCause": "shape",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "Error: ENOENT: no such file or directory, open 'config.yml'",
+      "want": "",
+      "rootCause": "shape",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "排查 pnpm store 位置时顺便看到 esbuild 编译警告应该怎么处理",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "请问 React error #300 在普通网页里是不是代表内存泄漏",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "为什么 zstd 文件压缩率比 gzip 高那么多",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "cordis.patch.yml 里的注释支持多行 YAML 锚点语法吗",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "SQLite 的 ExperimentalWarning 警告是因为编译参数没有开启 WAL 吗",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "git log 怎么设置默认显示彩色图形和相对日期",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "Playwright 截图时怎么同时录制操作视频",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "Junction 和普通 NTFS 硬链接在跨盘符移动时有什么区别",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "EPIPE write error broken pipe on socket #1",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "Babel 编译器最新版支持的装饰器提案阶段是多少",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "Junction 路径指向 OneDrive 同步目录时会有什么副作用",
+      "want": "",
+      "rootCause": "contained",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "错误码 SQLITE_BUSY_SNAPSHOT 对应的报错怎么处理",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "ESBUILD ERROR CSB-0042 插件加载失败",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "WS-CLOSE-4409 WebSocket 握手鉴权拒绝",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "TS2304 Cannot find name foo",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "TS2307 Cannot find module lodash",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "ERR_MODULE_NOT_FOUND Cannot find package react",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "HTTP 502 Bad Gateway 上游超时",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "ECONNREFUSED 127.0.0.1:3306 数据库拒绝连接",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "ETIMEDOUT connect ETIMEDOUT 10.0.0.1:443",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "EADDRINUSE address already in use :::8080",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "npm ERR! code ETARGET No matching version found",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "Exit code 137 OOMKilled 容器内存超限",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "SQLITE_BUSY database is locked",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "SQLITE_CANTOPEN unable to open database file",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "Windows 蓝屏代码 0x0000007E 怎么处理",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "Mac 错误码 -43 file not found",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "curl (7) Failed to connect to example.com",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "ssh: connect to host port 22: Connection refused",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "Chrome net::ERR_CONNECTION_RESET",
+      "want": "",
+      "rootCause": "code",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "到底是 Minified React error 还是 Babel 报错的区别是什么",
+      "want": "",
+      "rootCause": "suggest",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "是不是 cordis.patch.yml 配置问题导致 git log 没输出",
+      "want": "",
+      "rootCause": "suggest",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "帮我判断一下是 pnpm store 问题还是 yaml 解析成了 null",
+      "want": "",
+      "rootCause": "suggest",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "97654321",
+      "want": "",
+      "rootCause": "numeric",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "2026-12-28 14:30:00 这个时间戳对应的报错",
+      "want": "",
+      "rootCause": "numeric",
+      "why": "与库内条目共有部分措辞或数字，但并非库中已确认的原始错误"
+    },
+    {
+      "q": "Cordis 插件生命周期 dispose 回调支持返回异步清理函数吗",
+      "want": "",
+      "rootCause": "contained",
+      "why": "含有插件配置关键词但并非库内记录的故障"
+    }
+  ]
+}
