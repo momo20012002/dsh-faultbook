@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Faultbook",
+    "description": "Answers a troubleshooting question from fixes the user has confirmed, and falls back to ordinary analysis when the book has nothing. Entries, AI proposals and hit counts are shown in the panel."
+  }
+}
