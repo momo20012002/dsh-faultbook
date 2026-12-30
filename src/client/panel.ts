@@ -98,11 +98,12 @@ export function Panel(props: ScopeProps & { ctx?: HostCtx }) {
   // the moment the change becomes theirs to act on, so the queue and the list re-read then. Editing is left alone
   // -- a re-read must not close a form someone is typing in.
   useEffect(() => watchReturnToPanel(() => setRefreshSeq((n: number) => n + 1)), [])
-  // The banner follows this column rather than the middle of the window, and only the panel knows which
-  // node that is. Nothing clears the anchor here: `release` does, and it is guarded by ownership.
+  // The banner follows this column rather than the middle of the window. Re-sync after every render (setAnchor
+  // is a no-op when the node is unchanged) so a remount or replaced root never leaves the store pointing at a
+  // detached node. `release` on unmount clears it, guarded by ownership.
   useEffect(() => {
-    notices.setAnchor(panelRef.current)
-  }, [])
+    if (panelRef.current) notices.setAnchor(panelRef.current)
+  })
   useEffect(
     () => () => {
       notices.release(owner)

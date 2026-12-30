@@ -94,9 +94,35 @@ function hostBanner(): HostBanner | null {
  * @param props - the injected face; `useNotice` and `useAnchor` are the seat's observable hooks.
  * @returns the banner, or null while there is nothing to report.
  */
+/** A node is a usable horizontal anchor only while attached to the document and actually laid out. */
+function isUsableAnchor(el: HTMLElement | null | undefined): el is HTMLElement {
+  if (el === null || el === undefined) return false
+  if ('isConnected' in el && el.isConnected === false) return false
+  if (typeof el.getBoundingClientRect !== 'function') return false
+  const rect = el.getBoundingClientRect()
+  return rect.width > 0 && rect.height > 0
+}
+
+/**
+ * The element the banner centers over: `current` when it is attached and sized; otherwise another on-screen
+ * `.fb-panel` if one exists, and `null` (window-centered by the host's own CSS) when neither can be measured.
+ * Never hand the host's fixed-left Toast a detached or zero-size node, which would place it at left: 0.
+ */
+export function resolveNoticeAnchor(
+  current: HTMLElement | null,
+  doc: { querySelectorAll?: (selector: string) => ArrayLike<HTMLElement> } | undefined = typeof document !== 'undefined'
+    ? document
+    : undefined,
+): HTMLElement | null {
+  if (isUsableAnchor(current)) return current
+  const candidates = doc?.querySelectorAll ? Array.from(doc.querySelectorAll('.fb-panel')) : []
+  for (const el of candidates) if (isUsableAnchor(el)) return el
+  return null
+}
+
 export function SwitchNoticeToast({ useNotice, useAnchor, dismiss, runAction }: SwitchNoticeProps): unknown {
   const notice = useNotice((current) => current)
-  const anchor = useAnchor((current) => current)
+  const anchor = resolveNoticeAnchor(useAnchor((current) => current))
   const held = notice !== null && notice.persist === true
   // A standing banner has no close button of its own — the host's surface is click-through — so a click
   // anywhere outside it retires it, the way a popover is dismissed. A click inside is the banner being

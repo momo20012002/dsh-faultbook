@@ -92,6 +92,10 @@ type ClientModule = {
   ListHeader: (props: Record<string, unknown>) => Element
   ListToolbar: (props: Record<string, unknown>) => Element
   Masthead: (props: Record<string, unknown>) => Element
+  resolveNoticeAnchor: (
+    current: HTMLElement | null,
+    doc?: { querySelectorAll?: (selector: string) => ArrayLike<HTMLElement> },
+  ) => HTMLElement | null
 }
 let client: ClientModule
 
@@ -156,7 +160,7 @@ before(async () => {
   const built = await esbuild.build({
     stdin: {
       contents:
-        "export * from './src/client/panel-shared.ts'\nexport * from './src/client/entry-views.ts'\nexport * from './src/client/entry-table.ts'\nexport * from './src/client/pending.ts'\nexport * from './src/client/pending-model.ts'\nexport * from './src/client/panel.ts'\nexport * from './src/client/panel-runtime.ts'\nexport * from './src/client/features/list-body.ts'\nexport * from './src/client/features/list-header.ts'\nexport * from './src/client/features/list-toolbar.ts'\nexport * from './src/client/features/settings-sheet.ts'\nexport * from './src/client/features/advanced-section.ts'\nexport * from './src/client/features/version-section.ts'\nexport * from './src/client/features/version.ts'\nexport * from './src/client/features/miss-section.ts'\nexport * from './src/client/features/solution-editor.ts'\nexport * from './src/client/features/retired-section.ts'\nexport * from './src/client/features/retired.ts'\nexport * from './src/client/features/db-path-section.ts'\nexport * from './src/client/components.ts'\nexport * from './src/client/controls.ts'\nexport * from './src/client/features/entry-form.ts'\nexport * from './src/client/features/area.ts'\nexport * from './src/client/features/entry-form-state.ts'\nexport * from './src/client/features/masthead.ts'\nexport * from './src/client/features/workspace-row.ts'\nexport * from './src/client/features/list-selection.ts'\nexport * from './src/client/features/settings.ts'\nexport * from './src/client/features/edit-guard.ts'\nexport * from './src/client/features/trial.ts'\nexport * from './src/client/mount.ts'\nexport * from './src/client/mount-snapshot.ts'\n",
+        "export * from './src/client/panel-shared.ts'\nexport * from './src/client/entry-views.ts'\nexport * from './src/client/entry-table.ts'\nexport * from './src/client/pending.ts'\nexport * from './src/client/pending-model.ts'\nexport * from './src/client/panel.ts'\nexport * from './src/client/panel-runtime.ts'\nexport * from './src/client/features/list-body.ts'\nexport * from './src/client/features/list-header.ts'\nexport * from './src/client/features/list-toolbar.ts'\nexport * from './src/client/features/settings-sheet.ts'\nexport * from './src/client/features/advanced-section.ts'\nexport * from './src/client/features/version-section.ts'\nexport * from './src/client/features/version.ts'\nexport * from './src/client/features/miss-section.ts'\nexport * from './src/client/features/solution-editor.ts'\nexport * from './src/client/features/retired-section.ts'\nexport * from './src/client/features/retired.ts'\nexport * from './src/client/features/db-path-section.ts'\nexport * from './src/client/components.ts'\nexport * from './src/client/controls.ts'\nexport * from './src/client/features/entry-form.ts'\nexport * from './src/client/features/area.ts'\nexport * from './src/client/features/entry-form-state.ts'\nexport * from './src/client/features/masthead.ts'\nexport * from './src/client/features/workspace-row.ts'\nexport * from './src/client/features/list-selection.ts'\nexport * from './src/client/features/settings.ts'\nexport * from './src/client/features/edit-guard.ts'\nexport * from './src/client/features/trial.ts'\nexport * from './src/client/mount.ts'\nexport * from './src/client/mount-snapshot.ts'\nexport * from './src/client/notice-toast.ts'\n",
       resolveDir: process.cwd(),
       sourcefile: 'client-render-entry.ts',
       loader: 'ts',
@@ -3302,4 +3306,29 @@ test('a trial lookup reads the host answers field and shows the fix', () => {
   const empty = client.TrialResult({ trial: { hit: false }, onClose: () => {} })
   assert.match(textOf(empty), /无命中/)
   assert.match(textOf(empty), /无结果/)
+})
+
+test('notice anchor rejects detached or zero-size panel nodes instead of pinning the banner to the window corner', () => {
+  const { resolveNoticeAnchor } = client
+  const fakeEl = (rect: { width: number; height: number }, connected = true) =>
+    ({ isConnected: connected, getBoundingClientRect: () => ({ left: 0, top: 0, ...rect }) }) as unknown as HTMLElement
+
+  const healthy = fakeEl({ width: 320, height: 600 })
+  const docWith = (list: HTMLElement[]) => ({ querySelectorAll: () => list })
+
+  assert.equal(resolveNoticeAnchor(healthy, docWith([])), healthy, 'a live, laid-out panel stays the anchor')
+
+  const detached = fakeEl({ width: 0, height: 0 }, false)
+  const liveOther = fakeEl({ width: 300, height: 500 })
+  assert.equal(
+    resolveNoticeAnchor(detached, docWith([liveOther])),
+    liveOther,
+    'a detached old panel is replaced by a live on-screen panel',
+  )
+  assert.equal(
+    resolveNoticeAnchor(fakeEl({ width: 0, height: 0 }), docWith([fakeEl({ width: 0, height: 0 })])),
+    null,
+    'zero-size anchor with no usable panel falls back to null so the host centers on the window',
+  )
+  assert.equal(resolveNoticeAnchor(detached, undefined), null, 'no document and detached node also yields null')
 })
