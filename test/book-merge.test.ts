@@ -22,6 +22,11 @@ import { setPendingRemedy } from '../src/db/pending-changes.ts'
 import { retireAttribution } from '../src/db/retire.ts'
 import { closeStores } from '../src/book/store.ts'
 
+process.env.GIT_AUTHOR_NAME ??= 'faultbook test'
+process.env.GIT_AUTHOR_EMAIL ??= 'faultbook@example.invalid'
+process.env.GIT_COMMITTER_NAME ??= 'faultbook test'
+process.env.GIT_COMMITTER_EMAIL ??= 'faultbook@example.invalid'
+
 const dirs: string[] = []
 function workspace(label: string): string {
   const dir = mkdtempSync(join(tmpdir(), `faultbook-merge-${label}-`))
@@ -452,4 +457,53 @@ test('the two endpoints resolve a workspace-relative path and answer the same co
   const done = (await api['db.mergeFrom']({ workspace: ws, path: rel }, undefined)) as { added: number }
   assert.equal(done.added, 1)
   await assert.rejects(() => api['db.mergePreview']({ workspace: ws }, undefined), /缺少要导入的手册文件/)
+})
+
+test('history.snap still commits when the machine has no git identity configured', async () => {
+  const ws = workspace('no-git-identity')
+  const api = createApi()
+  await api['book.create']({ workspace: ws }, undefined)
+  await api['entries.add'](
+    { workspace: ws, error: 'NO-GIT-ID-1 快照兜底', cause: '原因', solution: ['一步'], tags: 'dsh' },
+    undefined,
+  )
+  const emptyHome = join(ws, 'empty-home')
+  mkdirSync(emptyHome, { recursive: true })
+  const emptyFile = join(emptyHome, 'empty.gitconfig')
+  writeFileSync(emptyFile, '')
+  const keys = [
+    'GIT_AUTHOR_NAME',
+    'GIT_AUTHOR_EMAIL',
+    'GIT_COMMITTER_NAME',
+    'GIT_COMMITTER_EMAIL',
+    'GIT_CONFIG_GLOBAL',
+    'GIT_CONFIG_SYSTEM',
+    'XDG_CONFIG_HOME',
+    'HOME',
+  ] as const
+  const savedEnv = new Map(keys.map((k) => [k, process.env[k]] as const))
+  try {
+    for (const k of keys) delete process.env[k]
+    process.env.GIT_CONFIG_GLOBAL = emptyFile
+    process.env.GIT_CONFIG_SYSTEM = emptyFile
+    process.env.XDG_CONFIG_HOME = emptyHome
+    process.env.HOME = emptyHome
+    const snapped = (await api['history.snap']({ workspace: ws, note: '无 git 身份' }, undefined)) as {
+      ok: boolean
+      changed: boolean
+    }
+    assert.deepEqual(
+      { ok: snapped.ok, changed: snapped.changed },
+      { ok: true, changed: true },
+      '无 git 身份也能提交快照',
+    )
+    const listed = (await api['history.log']({ workspace: ws }, undefined)) as { versions: Array<{ note: string }> }
+    assert.equal(listed.versions.length, 1)
+    assert.equal(listed.versions[0].note, '无 git 身份')
+  } finally {
+    for (const [k, v] of savedEnv) {
+      if (v === undefined) delete process.env[k]
+      else process.env[k] = v
+    }
+  }
 })

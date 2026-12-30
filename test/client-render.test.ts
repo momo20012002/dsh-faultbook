@@ -2404,6 +2404,8 @@ test('while a commit runs the field and its action wait together', () => {
   assert.equal(group.props.style.opacity, 0.5, 'the whole group dims')
 })
 
+import { stamp } from '../src/client/features/format.ts'
+
 test('a commit row picks its commit, and draws no control of its own', () => {
   const picked: string[] = []
   const tree = client.VersionSection(commitBlock({ onSelect: (rev: string) => picked.push(rev) }))
@@ -2412,7 +2414,8 @@ test('a commit row picks its commit, and draws no control of its own', () => {
   assert.equal(row.props.tabIndex, 0)
   assert.equal(row.props.style.cursor, 'pointer')
   assert.equal(row.props['aria-selected'], false, 'nothing is picked yet')
-  assert.match(String(row.props.title), /合并后整理\s*·\s*2026-10-31 22:08\s*·\s*a3f9c21/)
+  const localStamp = stamp(1793455713000)
+  assert.equal(String(row.props.title), `合并后整理 · ${localStamp} · a3f9c21`)
   assert.equal(row.props.style.borderLeft, undefined, 'the red bar is gone with the in-row button')
   assert.equal(row.props.style.background, undefined, 'an unpicked row has no wash')
   assert.equal(nodes(row).filter((node) => node.type === 'button').length, 0, 'no button in a row any more')
@@ -2422,7 +2425,7 @@ test('a commit row picks its commit, and draws no control of its own', () => {
     (node) => node?.type === 'span' && textOf(node) !== '',
   ) as Element[]
   assert.equal(line.length, 2, 'a row is its time and its note, nothing else')
-  assert.match(textOf(line[0]), /^2026-10-31 22:08$/)
+  assert.equal(textOf(line[0]), localStamp)
   assert.equal(textOf(line[1]), '合并后整理')
   assert.equal(line[0].props.style.flex, '0 0 auto', 'the time keeps its own width')
   assert.equal(line[0].props.style.fontVariantNumeric, 'tabular-nums', 'so the digits line up row to row')

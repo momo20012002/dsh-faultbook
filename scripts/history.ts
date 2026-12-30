@@ -185,7 +185,11 @@ function cmdSnap(db: string, note: string): void {
     .map(([t, n]) => `${t} ${n}`)
     .join(' · ')
   const message = note && note.trim() !== '' ? `snap: ${note.trim()}` : 'snap'
-  git(repo, ['commit', '-q', '-m', message])
+  // Snapshot repos belong to the book, and a reader's machine may have no git user configured. Supply a
+  // one-command identity only when git cannot resolve one; -c never overrides GIT_AUTHOR_* env or config.
+  const hasIdentity = Boolean(git(repo, ['var', 'GIT_AUTHOR_IDENT'], { allowFail: true }))
+  const identityFlags = hasIdentity ? [] : ['-c', 'user.name=dsh-faultbook', '-c', 'user.email=faultbook@localhost']
+  git(repo, [...identityFlags, 'commit', '-q', '-m', message])
   const head = (git(repo, ['rev-parse', '--short', 'HEAD']) ?? '').trim()
   console.log(`已提交 ${head}  ${message}`)
   console.log(`  ${lines}`)
