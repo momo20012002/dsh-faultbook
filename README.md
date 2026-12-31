@@ -2,7 +2,7 @@
 
 **DeepSeek Harness 的故障手册**：出错时，直接查用户已确认的根因与修复步骤。
 
-![版本：v0.1.0](https://img.shields.io/badge/%E7%89%88%E6%9C%AC-v0.1.0-blue) ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![DSH 0.3.0-rc.5](https://img.shields.io/badge/DSH-0.3.0--rc.5-4d6bfe)
+![版本：v0.1.1](https://img.shields.io/badge/%E7%89%88%E6%9C%AC-v0.1.1-blue) ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![DSH 0.3.0-rc.5](https://img.shields.io/badge/DSH-0.3.0--rc.5-4d6bfe)
 
 [修改记录](./CHANGELOG.md) · [许可](./LICENSE)
 

@@ -1,6 +1,6 @@
 {
   "name": "dsh-faultbook",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DSH 侧边栏插件：为 AI 排错提供故障手册查表，把反复读日志与推理换成一次用户已确认结论的查表。",
   "type": "module",
   "main": "./lib/index.js",
